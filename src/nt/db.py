@@ -80,3 +80,12 @@ def last_published_at(conn, stock_code: str, source: str) -> datetime | None:
     row = conn.execute("SELECT max(published_at) FROM raw_items WHERE stock_code=? AND source=?",
                        (stock_code, source)).fetchone()
     return datetime.fromisoformat(row[0]) if row and row[0] else None
+
+
+def existing_external_ids(conn, source: str, ids: list[str]) -> set[str]:
+    found: set[str] = set()
+    for k in range(0, len(ids), 500):
+        chunk = ids[k:k + 500]
+        q = f"SELECT external_id FROM raw_items WHERE source=? AND external_id IN ({','.join('?' * len(chunk))})"
+        found.update(r[0] for r in conn.execute(q, (source, *chunk)))
+    return found

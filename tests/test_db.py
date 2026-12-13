@@ -53,3 +53,11 @@ def test_runs_recorded(tmp_path):
     finish_run(conn, rid, "ok", 3, date(2026, 12, 1), None)
     row = conn.execute("select status, n_new, coverage_from from collector_runs").fetchone()
     assert tuple(row) == ("ok", 3, "2026-12-01")
+
+
+def test_existing_external_ids(tmp_path):
+    from nt.db import existing_external_ids
+    conn = connect(tmp_path / "nt.db")
+    insert_raw_items(conn, [item("a")])
+    assert existing_external_ids(conn, "naver", ["a", "b"]) == {"a"}
+    assert existing_external_ids(conn, "naver", []) == set()
