@@ -1,0 +1,3 @@
+{"status":"000","message":"정상","page_no":1,"page_count":100,"total_count":3,"total_page":2,
+ "list":[{"corp_code":"00126380","corp_name":"삼성전자","stock_code":"005930","corp_cls":"Y","report_nm":"분기보고서 (2026.09)","rcept_no":"20261211000001","flr_nm":"삼성전자","rcept_dt":"20261211","rm":""},
+         {"corp_code":"00126380","corp_name":"삼성전자","stock_code":"005930","corp_cls":"Y","report_nm":"주요사항보고서","rcept_no":"20261210000002","flr_nm":"삼성전자","rcept_dt":"20261210","rm":""}]}

@@ -1,0 +1,4 @@
+# narrative-tracker (서버 시간대 Asia/Seoul)
+CRON_TZ=Asia/Seoul
+30 16 * * 1-5 cd $HOME/narrative-tracker && .venv/bin/nt collect --mode daily >> data/logs/collect-$(date +\%F).log 2>&1
+0 18 * * * cd $HOME/narrative-tracker && deploy/backup.sh >> data/logs/backup.log 2>&1
