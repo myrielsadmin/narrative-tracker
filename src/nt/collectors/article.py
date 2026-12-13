@@ -13,7 +13,8 @@ MIN_CHARS = 200
 def _robots_for(client: httpx.Client, base: str, user_agent: str) -> RobotFileParser:
     rp = RobotFileParser()
     try:
-        resp = client.get(f"{base}/robots.txt", headers={"User-Agent": user_agent}, timeout=10)
+        resp = client.get(f"{base}/robots.txt", headers={"User-Agent": user_agent}, timeout=10,
+                          follow_redirects=True)
     except httpx.HTTPError:
         rp.disallow_all = True
         return rp
@@ -31,19 +32,23 @@ def enrich_bodies(client: httpx.Client, items: list[RawItem], user_agent: str = 
     robots: dict[str, RobotFileParser] = {}
     out = []
     for it in items:
-        parts = urlsplit(it.url)
-        base = f"{parts.scheme}://{parts.netloc}"
-        if base not in robots:
-            robots[base] = _robots_for(client, base, user_agent)
         body = None
-        if robots[base].can_fetch(user_agent, it.url):
+        try:
+            parts = urlsplit(it.url)
+            base = f"{parts.scheme}://{parts.netloc}"
+            if base not in robots:
+                robots[base] = _robots_for(client, base, user_agent)
+            allowed = robots[base].can_fetch(user_agent, it.url)
+        except Exception:
+            allowed = False
+        if allowed:
             try:
                 resp = client.get(it.url, headers={"User-Agent": user_agent}, timeout=10, follow_redirects=True)
                 if resp.status_code == 200:
                     text = trafilatura.extract(resp.text) or ""
                     if len(text) >= MIN_CHARS:
                         body = text[:max_chars]
-            except httpx.HTTPError:
+            except Exception:  # any per-article failure must not drop the batch
                 pass
             if pause:
                 time.sleep(pause)

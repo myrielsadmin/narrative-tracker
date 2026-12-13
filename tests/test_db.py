@@ -59,5 +59,5 @@ def test_existing_external_ids(tmp_path):
     from nt.db import existing_external_ids
     conn = connect(tmp_path / "nt.db")
     insert_raw_items(conn, [item("a")])
-    assert existing_external_ids(conn, "naver", ["a", "b"]) == {"a"}
-    assert existing_external_ids(conn, "naver", []) == set()
+    assert existing_external_ids(conn, "005930", "naver", ["a", "b"]) == {"a"}
+    assert existing_external_ids(conn, "005930", "naver", []) == set()

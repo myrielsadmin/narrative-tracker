@@ -22,7 +22,7 @@ def test_resolve_misspelled_raises_with_candidates():
     with pytest.raises(AmbiguousStockError) as ei:
         resolve([WatchEntry(name="보루누이")], CORP)
     assert ei.value.name == "보루누이"
-    assert "보로노이" in [n for n, _ in ei.value.candidates]
+    assert "보로노이" in [n for n, _, _ in ei.value.candidates]
 
 
 def test_resolve_keeps_already_resolved_entries():

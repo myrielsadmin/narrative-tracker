@@ -12,7 +12,7 @@ CORP_CODE_URL = "https://opendart.fss.or.kr/api/corpCode.xml"
 
 
 class AmbiguousStockError(Exception):
-    def __init__(self, name: str, candidates: list[tuple[str, str]]):
+    def __init__(self, name: str, candidates: list[tuple[str, str, str]]):
         self.name = name
         self.candidates = candidates
         super().__init__(f"'{name}' 을(를) 상장사 하나로 확정할 수 없음. 후보: {candidates}")
@@ -41,11 +41,13 @@ def resolve(entries: list[WatchEntry], corp_list: list[dict]) -> list[Stock]:
             continue
         hits = [c for c in listed if c["corp_name"] == e.name]
         if len(hits) != 1:
-            names = {c["corp_name"]: c["stock_code"] for c in listed}
-            close = difflib.get_close_matches(e.name, list(names), n=5, cutoff=0.3)
+            names = list(dict.fromkeys(c["corp_name"] for c in listed))
+            close = difflib.get_close_matches(e.name, names, n=5, cutoff=0.3)
             partial = [n for n in names if e.name in n or n in e.name]
-            cands = list(dict.fromkeys(close + partial))[:5]
-            raise AmbiguousStockError(e.name, [(n, names[n]) for n in cands])
+            picked = list(dict.fromkeys(close + partial))[:5]
+            cands = [(c["corp_name"], c["stock_code"], c["corp_code"]) for n in picked
+                     for c in listed if c["corp_name"] == n]
+            raise AmbiguousStockError(e.name, cands)
         h = hits[0]
         out.append(Stock(stock_code=h["stock_code"], corp_code=h["corp_code"], name=h["corp_name"]))
     return out

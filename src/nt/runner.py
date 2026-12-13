@@ -38,8 +38,15 @@ def default_collectors(settings: Settings) -> dict[str, Callable]:
     }
 
 
-def _new_only(conn, source, items):
-    seen = db.existing_external_ids(conn, source, [i.external_id for i in items])
+def redact(text: str, secrets: list[str]) -> str:
+    for s in secrets:
+        if s:
+            text = text.replace(s, "***")
+    return text
+
+
+def _new_only(conn, stock_code, source, items):
+    seen = db.existing_external_ids(conn, stock_code, source, [i.external_id for i in items])
     return [i for i in items if i.external_id not in seen]
 
 
@@ -52,6 +59,8 @@ def run_collect(conn, settings: Settings, stocks: list[Stock], mode: Literal["da
     if backfill and since is None:
         raise ValueError("backfill needs --since")
     today = now.astimezone(KST).date()
+    secrets = [settings.dart_api_key, settings.naver_client_id, settings.naver_client_secret,
+               settings.telegram_bot_token, settings.krx_pw]
     summary = RunSummary()
 
     for s in stocks:
@@ -60,12 +69,12 @@ def run_collect(conn, settings: Settings, stocks: list[Stock], mode: Literal["da
         def step(name, fn):
             rid = db.start_run(conn, mode, name, s.stock_code)
             try:
-                n, cov = fn()
-                db.finish_run(conn, rid, "ok", n, cov, None)
+                n, cov, cap = fn()
+                db.finish_run(conn, rid, "ok", n, cov, None, cap)
                 counts[name] = n
             except Exception as e:  # isolate one collector's failure from the rest
-                db.finish_run(conn, rid, "error", 0, None, traceback.format_exc()[-2000:])
-                summary.errors.append(f"{s.name}/{name}: {type(e).__name__}: {e}")
+                db.finish_run(conn, rid, "error", 0, None, redact(traceback.format_exc()[-2000:], secrets))
+                summary.errors.append(redact(f"{s.name}/{name}: {type(e).__name__}: {e}", secrets))
 
         def lookback(source) -> datetime:
             if backfill:
@@ -75,19 +84,19 @@ def run_collect(conn, settings: Settings, stocks: list[Stock], mode: Literal["da
 
         def do_dart():
             items = c["dart"](s, lookback("dart").astimezone(KST).date(), today, backfill, now)
-            return db.insert_raw_items(conn, items), None
+            return db.insert_raw_items(conn, items), None, None
 
         def do_naver():
             res = c["naver"](s, lookback("naver"), backfill, now)
-            fresh = c["enrich"](_new_only(conn, "naver", res.items))
+            fresh = c["enrich"](_new_only(conn, s.stock_code, "naver", res.items))
             summary.coverage[s.name] = res.coverage_from
             summary.hit_cap[s.name] = res.hit_cap
             cov = res.coverage_from.astimezone(KST).date() if res.coverage_from else None
-            return db.insert_raw_items(conn, fresh), cov
+            return db.insert_raw_items(conn, fresh), cov, res.hit_cap
 
         def do_prices():
             start = since if backfill else (now - PRICE_LOOKBACK).astimezone(KST).date()
-            return db.insert_prices(conn, c["prices"](s, start, today)), None
+            return db.insert_prices(conn, c["prices"](s, start, today), ingested_at=now), None, None
 
         step("dart", do_dart)
         step("naver", do_naver)
@@ -97,6 +106,10 @@ def run_collect(conn, settings: Settings, stocks: list[Stock], mode: Literal["da
     if summary.errors:
         lines.append("⚠️ 수집 오류")
         lines += [f"• {e}" for e in summary.errors]
+    capped = [n for n, cap in summary.hit_cap.items() if cap]
+    if capped and not backfill:
+        lines.append("⚠️ 네이버 1,000건 상한 도달: 수집 창의 오래된 뉴스가 누락됐을 수 있음")
+        lines += [f"• {n} (확보 시작 {summary.coverage[n].astimezone(KST):%Y-%m-%d %H:%M})" for n in capped]
     if backfill:
         lines.append(f"📚 백필 완료 (since {since.isoformat()})")
         for name, cov in summary.coverage.items():
@@ -104,5 +117,8 @@ def run_collect(conn, settings: Settings, stocks: list[Stock], mode: Literal["da
             day = cov.astimezone(KST).date().isoformat() if cov else "없음"
             lines.append(f"• {name} 뉴스 확보 시작일 {day}{cap} · 신규 {summary.per_stock[name]}")
     if lines:
-        notify("\n".join(lines))
+        try:
+            notify(redact("\n".join(lines), secrets))
+        except Exception as e:  # data is already committed; a failed alert must not crash the run
+            summary.errors.append(redact(f"notify: {e}", secrets))
     return summary

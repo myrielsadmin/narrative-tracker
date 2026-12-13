@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 sudo apt-get update -y
 sudo apt-get install -y python3-venv python3-pip rclone sqlite3
 sudo timedatectl set-timezone Asia/Seoul
+sudo systemctl restart cron
 # e2-micro 는 RAM 1GB: pip 설치 중 메모리 부족을 막기 위해 스왑 1GB 추가 (최초 1회)
 if ! swapon --show | grep -q /swapfile; then
   sudo fallocate -l 1G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile

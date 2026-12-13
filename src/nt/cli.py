@@ -4,7 +4,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from nt import db
-from nt.config import Settings, WatchEntry, load_watchlist, save_watchlist
+from nt.config import Settings, WatchEntry, export_krx_env, load_watchlist, save_watchlist
 from nt.models import Stock
 from nt.resolver import AmbiguousStockError, fetch_corp_codes, resolve
 from nt.runner import run_collect
@@ -28,6 +28,7 @@ def main(argv: list[str] | None = None) -> None:
     p = _parser()
     args = p.parse_args(argv)
     settings = Settings()
+    export_krx_env(settings)
     db_path = args.db or settings.db_path
     entries = load_watchlist(args.watchlist)
 

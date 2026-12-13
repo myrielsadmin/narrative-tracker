@@ -14,6 +14,17 @@ class Settings(BaseSettings):
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""
     db_path: Path = Path("data/nt.db")
+    krx_id: str = ""
+    krx_pw: str = ""
+
+
+def export_krx_env(settings: "Settings") -> None:
+    """pykrx reads KRX_ID/KRX_PW from os.environ, not from .env."""
+    import os
+    if settings.krx_id:
+        os.environ["KRX_ID"] = settings.krx_id
+    if settings.krx_pw:
+        os.environ["KRX_PW"] = settings.krx_pw
 
 
 class WatchEntry(BaseModel):
