@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     telegram_chat_id: str = ""
     db_path: Path = Path("data/nt.db")
     krx_id: str = ""
+    # "hub" = NAVER API HUB (NCP) keys, "legacy" = old developers.naver.com keys
+    naver_api: str = "hub"
+    naver_news_url: str = "https://naverapihub.apigw.ntruss.com/search/v1/news"
     krx_pw: str = ""
 
 

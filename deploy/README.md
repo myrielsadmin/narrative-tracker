@@ -8,7 +8,7 @@
 | 키 | 발급처 | `.env` 항목 |
 |---|---|---|
 | DART OpenAPI | opendart.fss.or.kr → 인증키 신청 | `DART_API_KEY` |
-| 네이버 검색 API | developers.naver.com → 애플리케이션 등록 → "검색" | `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` |
+| 네이버 검색 API | **NAVER API HUB**(네이버 클라우드 콘솔 → Services → Application Service → NAVER API HUB) → 이용 신청 → 앱 등록 시 "검색 – 뉴스" 선택. 2026년부터 developers.naver.com 신규 발급 중단 | `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` (+ `NAVER_NEWS_URL`을 콘솔 문서의 뉴스 검색 주소로 확인) |
 | 텔레그램 봇 | 텔레그램에서 @BotFather → /newbot | `TELEGRAM_BOT_TOKEN` |
 | 텔레그램 채팅 ID | 봇에게 아무 메시지나 보낸 뒤 `https://api.telegram.org/bot<토큰>/getUpdates` 에서 `chat.id` 확인 | `TELEGRAM_CHAT_ID` |
 | (필요 시) KRX 계정 | data.krx.co.kr 회원가입 | `KRX_ID`, `KRX_PW` |

@@ -32,7 +32,9 @@ def default_collectors(settings: Settings) -> dict[str, Callable]:
     return {
         "dart": lambda s, since, until, bf, now: collect_dart(client, settings.dart_api_key, s, since, until, bf, now),
         "naver": lambda s, stop, bf, now: collect_naver(client, settings.naver_client_id,
-                                                        settings.naver_client_secret, s, stop, bf, now),
+                                                        settings.naver_client_secret, s, stop, bf, now,
+                                                        url=settings.naver_news_url,
+                                                        header_style=settings.naver_api),
         "prices": collect_prices,
         "enrich": lambda items: enrich_bodies(client, items),
     }

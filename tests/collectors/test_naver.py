@@ -75,3 +75,13 @@ def test_naver_strips_html():
     page = fx()
     respx.get(NEWS_URL).mock(side_effect=lambda r: httpx.Response(200, json=page if r.url.params["start"] == "1" else {"items": []}))
     assert run().items[0].title == '삼성전자, HBM4 "공급" 확대'
+
+
+@respx.mock
+def test_naver_api_hub_endpoint_and_headers():
+    hub = "https://naverapihub.apigw.ntruss.com/search/v1/news"
+    route = respx.get(hub).mock(return_value=httpx.Response(200, json={"items": []}))
+    collect_naver(httpx.Client(), "id", "sec", STOCK, None, False, NOW, pause=0, url=hub, header_style="hub")
+    h = route.calls[0].request.headers
+    assert h["X-NCP-APIGW-API-KEY-ID"] == "id" and h["X-NCP-APIGW-API-KEY"] == "sec"
+    assert "X-Naver-Client-Id" not in h

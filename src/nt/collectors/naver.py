@@ -10,7 +10,10 @@ import httpx
 from nt.models import RawItem, Stock
 from nt.timeutil import known_at_for, to_utc
 
+# Legacy developer-center endpoint (no new keys since 2026; old keys until 2027-06-30 per public guides)
 NEWS_URL = "https://openapi.naver.com/v1/search/news.json"
+# NAVER API HUB (NCP). Path inferred from the hub's /search/v1/<type> pattern: confirm in the console docs.
+HUB_NEWS_URL = "https://naverapihub.apigw.ntruss.com/search/v1/news"
 DISPLAY = 100
 MAX_START = 1000
 _TAG = re.compile(r"<[^>]+>")
@@ -28,13 +31,17 @@ def clean(text: str) -> str:
 
 
 def collect_naver(client: httpx.Client, cid: str, secret: str, stock: Stock, stop_before: datetime | None,
-                  backfill: bool, now: datetime, pause: float = 0.1) -> NaverResult:
-    headers = {"X-Naver-Client-Id": cid, "X-Naver-Client-Secret": secret}
+                  backfill: bool, now: datetime, pause: float = 0.1, url: str = NEWS_URL,
+                  header_style: str = "legacy") -> NaverResult:
+    if header_style == "hub":
+        headers = {"X-NCP-APIGW-API-KEY-ID": cid, "X-NCP-APIGW-API-KEY": secret}
+    else:
+        headers = {"X-Naver-Client-Id": cid, "X-Naver-Client-Secret": secret}
     items: list[RawItem] = []
     hit_cap = False
     start = 1
     while start <= MAX_START:
-        resp = client.get(NEWS_URL, headers=headers,
+        resp = client.get(url, headers=headers,
                           params={"query": f'"{stock.name}"', "display": DISPLAY, "start": start, "sort": "date"})
         resp.raise_for_status()
         rows = resp.json().get("items", [])
