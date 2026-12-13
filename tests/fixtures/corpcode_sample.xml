@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<result>
+<list><corp_code>00126380</corp_code><corp_name>삼성전자</corp_name><corp_eng_name>SAMSUNG ELECTRONICS CO,.LTD</corp_eng_name><stock_code>005930</stock_code><modify_date>20250101</modify_date></list>
+<list><corp_code>00999001</corp_code><corp_name>삼성전자</corp_name><corp_eng_name>dup unlisted</corp_eng_name><stock_code> </stock_code><modify_date>20250101</modify_date></list>
+<list><corp_code>00999002</corp_code><corp_name>삼성전자서비스</corp_name><corp_eng_name>x</corp_eng_name><stock_code> </stock_code><modify_date>20250101</modify_date></list>
+<list><corp_code>00999003</corp_code><corp_name>보로노이</corp_name><corp_eng_name>VORONOI</corp_eng_name><stock_code>900003</stock_code><modify_date>20250101</modify_date></list>
+<list><corp_code>00999004</corp_code><corp_name>서진시스템</corp_name><corp_eng_name>x</corp_eng_name><stock_code>900004</stock_code><modify_date>20250101</modify_date></list>
+<list><corp_code>00999005</corp_code><corp_name>한라캐스트</corp_name><corp_eng_name>x</corp_eng_name><stock_code>900005</stock_code><modify_date>20250101</modify_date></list>
+</result>
