@@ -60,3 +60,15 @@ def test_collect_dart_error_raises():
     respx.get(LIST_URL).mock(return_value=httpx.Response(200, json={"status": "020", "message": "요청 제한 초과"}))
     with pytest.raises(DartError):
         collect_dart(httpx.Client(), "k", STOCK, date(2026, 12, 1), date(2026, 12, 12), False, NOW)
+
+
+@respx.mock
+def test_collect_dart_real_response_shape():
+    # captured from the live DART API (2026-12-13), key not included
+    respx.get(LIST_URL).mock(return_value=httpx.Response(200, json=fx("dart_list_real_sample.json")))
+    items = collect_dart(httpx.Client(), "k", STOCK, date(2026, 12, 1), date(2026, 12, 12), False, NOW)
+    assert [i.title for i in items] == [
+        "최대주주등소유주식변동신고서 (삼성전자)",
+        "조회공시요구(풍문또는보도)에대한답변(미확정) (삼성전자)",
+        "임원ㆍ주요주주특정증권등소유상황보고서 (한정훈)"]
+    assert items[1].published_at == datetime(2026, 12, 6, 15, 0, tzinfo=timezone.utc)
